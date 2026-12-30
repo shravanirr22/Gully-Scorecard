@@ -1,0 +1,44 @@
+{
+  "rules": {
+    "sharedMatches": {
+      "$matchId": {
+        ".read": "auth != null",
+        "ownerUid": {
+          ".write": "auth != null && ((!data.exists() && newData.val() == auth.uid) || (data.val() == auth.uid && !newData.exists()))"
+        },
+        "state": {
+          ".write": "auth != null && root.child('sharedMatches').child($matchId).child('ownerUid').val() == auth.uid"
+        },
+        "votes": {
+          "$uid": {
+            ".write": "auth != null && auth.uid == $uid && !data.exists()",
+            ".validate": "newData.hasChildren(['voter', 'nominee', 'createdAt']) && newData.child('voter').isString() && newData.child('nominee').isString() && newData.child('voter').val() != newData.child('nominee').val()"
+          }
+        },
+        "clips": {
+          "$clipId": {
+            ".write": "auth != null && root.child('sharedMatches').child($matchId).child('ownerUid').val() == auth.uid",
+            ".validate": "newData.hasChildren(['label', 'eventIndex', 'duration', 'url', 'path', 'createdAt'])"
+          }
+        }
+      }
+    },
+    "sharedSchedules": {
+      "$scheduleId": {
+        ".read": "auth != null",
+        "ownerUid": {
+          ".write": "auth != null && ((!data.exists() && newData.val() == auth.uid) || (data.val() == auth.uid && !newData.exists()))"
+        },
+        "event": {
+          ".write": "auth != null && root.child('sharedSchedules').child($scheduleId).child('ownerUid').val() == auth.uid"
+        },
+        "rsvps": {
+          "$uid": {
+            ".write": "auth != null && auth.uid == $uid",
+            ".validate": "newData.hasChildren(['playerId', 'playerName', 'answer', 'updatedAt']) && newData.child('playerId').isString() && newData.child('playerName').isString() && (newData.child('answer').val() == 'yes' || newData.child('answer').val() == 'no')"
+          }
+        }
+      }
+    }
+  }
+}

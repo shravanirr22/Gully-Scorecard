@@ -1,0 +1,18 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /match-clips/{matchId}/{clipId} {
+      function matchRecord() {
+        return firestore.get(/databases/(default)/documents/liveMatches/$(matchId)).data;
+      }
+
+      allow read: if request.auth != null && matchRecord().shareEnabled == true;
+      allow create: if request.auth != null
+        && matchRecord().ownerUid == request.auth.uid
+        && request.resource.size <= 20 * 1024 * 1024
+        && request.resource.contentType.matches('video/.*');
+      allow update: if false;
+      allow delete: if request.auth != null && matchRecord().ownerUid == request.auth.uid;
+    }
+  }
+}

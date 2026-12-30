@@ -1,0 +1,9 @@
+{
+  "name": "Gully Scoreboard",
+  "short_name": "Gully Score",
+  "description": "A loud, simple scoreboard for games with your people.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#11120f",
+  "theme_color": "#11120f"
+}

@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11120f">
+  <meta name="description" content="A loud, simple scoreboard for games with your people.">
+  <title>Gully Scoreboard — Gully pe khel!</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <script src="env/firebase-config.js" defer></script>
+  <script src="cloud.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Gully Scoreboard home">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span>GULLY<span class="brand-light">SCOREBOARD</span></span>
+      </a>
+      <div class="top-actions">
+        <span class="offline-pill"><i></i><span id="connection-label">OFFLINE READY</span></span>
+        <button class="icon-button" id="mute-toggle" type="button" aria-pressed="true" title="Toggle sound">🔇</button>
+        <button class="icon-button" id="motion-toggle" type="button" aria-pressed="false" title="Toggle reduced motion">↝</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <p class="eyebrow"><span class="eyebrow-line"></span> YOUR GROUND. YOUR RULES.</p>
+        <h1>GULLY<br><span>SC<span class="scribble">O</span>REBOARD</span></h1>
+        <p class="intro-copy">No ref. No fuss. Just one more game.</p>
+        <div class="hero-stamp" aria-hidden="true"><span>FULL<br>DRAMA</span><b>✳</b></div>
+      </section>
+
+      <section class="setup-view" id="setup-view">
+        <div class="section-heading">
+          <div><p class="eyebrow">01 / SET THE SCENE</p><h2>Who's playing?</h2></div>
+          <span class="step-tag">MATCH SETUP</span>
+        </div>
+
+        <div class="setup-grid">
+          <article class="panel game-panel">
+            <div class="panel-top"><span class="panel-index">A</span><h3>Pick your game</h3></div>
+            <div class="sport-picker" role="group" aria-label="Choose a sport">
+              <button type="button" class="sport-choice selected" data-sport="cricket"><span>🏏</span> Cricket</button>
+              <button type="button" class="sport-choice" data-sport="football"><span>⚽</span> Football</button>
+              <button type="button" class="sport-choice" data-sport="badminton"><span>🏸</span> Badminton</button>
+            </div>
+            <div class="format-fields" id="format-fields"></div>
+          </article>
+
+          <article class="panel teams-panel">
+            <div class="panel-top"><span class="panel-index">B</span><h3>Pick your sides</h3></div>
+            <label class="field-label" for="team-a-name">HOME TEAM</label>
+            <input id="team-a-name" class="text-field team-name-field" maxlength="24" value="Gully Tigers">
+            <label class="field-label" for="team-a-players">PLAYERS <span>comma separated</span></label>
+            <input id="team-a-players" class="text-field" placeholder="Aman, Raju, ...">
+            <div class="versus-divider"><span>VS</span><i></i></div>
+            <label class="field-label" for="team-b-name">AWAY TEAM</label>
+            <input id="team-b-name" class="text-field team-name-field" maxlength="24" value="Street Kings">
+            <label class="field-label" for="team-b-players">PLAYERS <span>comma separated</span></label>
+            <input id="team-b-players" class="text-field" placeholder="Neha, Kabir, ...">
+            <button type="button" id="random-teams" class="text-action">⤨ &nbsp; RANDOM TEAM PICKER</button>
+          </article>
+        </div>
+
+        <article class="panel rules-panel">
+          <div class="rules-heading">
+            <div class="panel-top"><span class="panel-index">C</span><h3>Gully rules</h3></div>
+            <span class="save-state" id="rules-save-state">SAVES ON THIS DEVICE</span>
+          </div>
+          <p class="panel-description">House rules, no arguing after the toss. Turn on the ones you’re using.</p>
+          <div class="rule-list" id="rule-list"></div>
+          <div class="custom-rule-row">
+            <input id="custom-rule-input" class="text-field" maxlength="70" placeholder="Add your own house rule…">
+            <button type="button" class="small-button" id="add-rule">ADD RULE +</button>
+          </div>
+        </article>
+
+        <article class="panel scheduler-panel">
+          <div class="section-heading">
+            <div><p class="eyebrow">PLAN THE NEXT ONE</p><h3>Gully calendar</h3></div>
+            <span class="step-tag">SHARED RSVPS</span>
+          </div>
+          <form id="schedule-form" class="schedule-form">
+            <label class="field-wrap"><span class="field-label">DATE</span><input id="schedule-date" class="text-field" type="date" required></label>
+            <label class="field-wrap"><span class="field-label">TIME</span><input id="schedule-time" class="text-field" type="time" required></label>
+            <label class="field-wrap ground-field"><span class="field-label">GROUND / MEETUP SPOT</span><input id="schedule-ground" class="text-field" maxlength="70" placeholder="The usual corner ground" required></label>
+            <button type="submit" class="small-button">＋ SCHEDULE GAME</button>
+          </form>
+          <p class="upload-hint">Create a share link for each game so friends can RSVP from their phones.</p>
+          <p class="cloud-status" id="schedule-cloud-status" role="status">Cloud sharing is not configured. See <a href="FIREBASE_SETUP.md" target="_blank" rel="noopener">Firebase setup</a>.</p>
+          <div id="scheduled-list" class="scheduled-list"></div>
+        </article>
+        <article class="panel shared-rsvp-panel hidden" id="shared-rsvp-view" aria-label="Shared game RSVP">
+          <p class="eyebrow">GULLY CALENDAR</p>
+          <h3 id="shared-rsvp-title">Loading the invite…</h3>
+          <p id="shared-rsvp-details" class="panel-description"></p>
+          <label class="field-wrap"><span class="field-label">YOUR PLAYER NAME</span><select id="shared-rsvp-player" class="select-field"></select></label>
+          <div class="shared-rsvp-actions">
+            <button type="button" class="small-button" id="shared-rsvp-yes">AA RAHA HOON</button>
+            <button type="button" class="small-button" id="shared-rsvp-no">NAHI AA PAUNGA</button>
+          </div>
+          <p id="shared-rsvp-status" class="cloud-status" role="status"></p>
+          <div id="shared-rsvp-results" class="shared-rsvp-results"></div>
+        </article>
+
+        <button class="start-button" id="start-match" type="button">
+          <span>LET'S PLAY</span><b aria-hidden="true">↗</b>
+        </button>
+        <p class="privacy-note">Scoring stays on this device unless you create a live link. Works offline after your first visit.</p>
+      </section>
+
+      <section class="live-view hidden" id="live-view">
+        <div class="live-toolbar">
+          <button type="button" class="text-action back-action" id="back-to-setup">← MATCH SETUP</button>
+          <span class="live-label"><i></i> LIVE MATCH</span>
+          <button type="button" class="text-action finish-action" id="finish-match">🏁 FINISH MATCH</button>
+          <button type="button" class="text-action undo-action" id="undo-button" disabled>↶ UNDO</button>
+        </div>
+        <div class="score-card">
+          <div class="score-card-head"><span id="sport-label">🏏 CRICKET</span><span id="format-label">6 OVERS</span></div>
+          <div class="teams-score" id="teams-score"></div>
+          <div class="match-status" id="match-status">MATCH ON — MAKE IT COUNT</div>
+          <div class="score-innings hidden" id="innings-controls"></div>
+        </div>
+        <article class="panel live-sharing-panel" id="live-sharing-panel">
+          <div>
+            <p class="eyebrow">ONE SCORER. WHOLE GULLY.</p>
+            <h3>Put this match live.</h3>
+            <p class="panel-description">Friends can follow the score from their phones. Deploy to HTTPS first—localhost links only work on this device.</p>
+          </div>
+          <div class="live-sharing-actions">
+            <button type="button" class="small-button" id="start-live-sharing">CREATE LIVE WATCH LINK</button>
+            <button type="button" class="small-button hidden" id="copy-live-link">COPY WATCH LINK</button>
+          </div>
+          <input id="live-link-output" class="text-field hidden" type="url" readonly aria-label="Live watch link">
+          <p class="cloud-status" id="live-sharing-status" role="status">No live link yet.</p>
+        </article>
+        <div class="scoring-area">
+          <div class="scoring-head"><h2>Make it happen.</h2><span id="batting-label">GULLY TIGERS TO PLAY</span></div>
+          <div class="player-pickers">
+            <label class="field-wrap"><span class="field-label" id="active-player-label">BATTER / ATTACKER</span><select id="active-player" class="select-field"></select></label>
+            <label class="field-wrap"><span class="field-label" id="fielding-player-label">FIELDER / DEFENDER</span><select id="fielding-player" class="select-field"></select></label>
+          </div>
+          <div class="score-actions" id="score-actions"></div>
+          <div class="special-actions" id="special-actions"></div>
+        </div>
+        <section class="fun-tools" aria-label="Match fun tools">
+          <article class="panel drama-panel">
+            <div class="fun-panel-heading">
+              <div><p class="eyebrow">THE DRAMA DESK</p><h3>Make some noise.</h3></div>
+              <label class="voice-toggle"><input id="voice-toggle" type="checkbox"><span>VOICE</span></label>
+            </div>
+            <div class="drama-content">
+              <div class="sticker-stage" id="sticker-stage" aria-live="polite">
+                <span class="sticker-emoji" id="sticker-emoji">🎤</span>
+                <img id="sticker-image" class="hidden" alt="">
+                <span class="sticker-caption" id="sticker-caption">Waiting for a big moment…</span>
+              </div>
+              <p class="commentary-text" id="commentary-text" aria-live="polite">The gully is watching. Make your move.</p>
+            </div>
+            <div class="sticker-tools">
+              <span class="tool-label">STICKERS · TAP TO DROP</span>
+              <div class="sticker-shelf" id="sticker-shelf"></div>
+              <input id="custom-sticker-caption" class="text-field sticker-caption-input" maxlength="60" placeholder="Caption your uploaded sticker…">
+              <label class="upload-sticker-button" for="sticker-upload">＋ UPLOAD A STICKER</label>
+              <input id="sticker-upload" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+              <p class="upload-hint">Image files only · up to 2 MB · stored on this device</p>
+              <p class="upload-hint" id="sticker-upload-status" role="status"></p>
+            </div>
+            <div class="soundboard">
+              <div class="tool-label">SOUNDBOARD <span>MADE WITH SYNTH SOUND · MUTE ABOVE</span></div>
+              <div class="sound-buttons" id="sound-buttons">
+                <button type="button" class="sound-button" data-sound="dhol">🥁 Dhol</button>
+                <button type="button" class="sound-button" data-sound="whistle">📣 Whistle</button>
+                <button type="button" class="sound-button" data-sound="crowd">🙌 Crowd</button>
+                <button type="button" class="sound-button" data-sound="horn">🚨 Air horn</button>
+                <button type="button" class="sound-button" data-sound="trombone">🎺 Sad trombone</button>
+                <button type="button" class="sound-button" data-sound="howzaat">☝ Howzaaat!</button>
+              </div>
+              <p class="upload-hint" id="sound-status" role="status"></p>
+            </div>
+          </article>
+          <article class="panel wheel-panel">
+            <div class="fun-panel-heading">
+              <div><p class="eyebrow">SETTLE IT THE GULLY WAY</p><h3>Fate says…</h3></div>
+              <span class="wheel-spark" aria-hidden="true">✳</span>
+            </div>
+            <div class="wheel-grid">
+              <div class="wheel-tool">
+                <div class="coin" id="coin" aria-hidden="true"><span>G</span></div>
+                <button type="button" class="wheel-button" id="coin-flip">🪙 FLIP THE COIN</button>
+                <p class="wheel-result" id="coin-result" aria-live="polite">Heads or tails?</p>
+              </div>
+              <div class="wheel-tool">
+                <div class="fortune-wheel" id="dispute-wheel" aria-hidden="true"><span>SPIN</span></div>
+                <button type="button" class="wheel-button" id="spin-dispute">🎡 SETTLE A DISPUTE</button>
+                <p class="wheel-result" id="dispute-result" aria-live="polite">No more arguing.</p>
+              </div>
+              <div class="wheel-tool forfeit-tool">
+                <div class="forfeit-icon" aria-hidden="true">☕</div>
+                <button type="button" class="wheel-button" id="spin-forfeit">🎯 HARMLESS FORFEIT</button>
+                <p class="wheel-result" id="forfeit-result" aria-live="polite">Chai, a song, or a silly walk.</p>
+              </div>
+            </div>
+            <div class="toss-controls">
+              <label class="field-wrap"><span class="field-label">CALLING CAPTAIN</span><select id="toss-caller" class="select-field"></select></label>
+              <label class="field-wrap"><span class="field-label">CALLS</span><select id="toss-call" class="select-field"><option>Heads</option><option>Tails</option></select></label>
+            </div>
+            <p class="upload-hint">First name in each roster is captain by default.</p>
+            <label class="field-label wheel-options-label" for="wheel-options">DISPUTE WHEEL OPTIONS <span>comma separated</span></label>
+            <input id="wheel-options" class="text-field" maxlength="180" value="Play it again, Opposite call, Coin decides, Let it go">
+          </article>
+        </section>
+        <div class="history-panel panel">
+          <div class="history-head"><div><p class="eyebrow">THE PLAY-BY-PLAY</p><h3>Match history</h3></div><span id="history-count">0 EVENTS</span></div>
+          <ol id="event-history" class="event-history"><li class="empty-history">First move is yours.</li></ol>
+        </div>
+        <section class="panel clips-panel" id="match-clips-panel" aria-label="Match video clips">
+          <div class="history-head">
+            <div><p class="eyebrow">GULLY REPLAY</p><h3>Clips from the match</h3></div>
+            <span>10–15 SECONDS</span>
+          </div>
+          <div class="clip-upload-controls hidden" id="clip-upload-controls">
+            <label class="field-wrap"><span class="field-label">TAG THIS MOMENT</span><select id="clip-event" class="select-field"></select></label>
+            <label class="field-wrap"><span class="field-label">VIDEO CLIP · MAX 20 MB</span><input id="clip-file" class="text-field" type="file" accept="video/*"></label>
+            <button type="button" class="small-button" id="upload-clip">UPLOAD CLIP</button>
+          </div>
+          <p class="upload-hint">Only upload clips you have permission to share.</p>
+          <p class="cloud-status" id="clip-status" role="status">Create a live link to attach shareable clips.</p>
+          <div id="clip-list" class="clip-list"></div>
+        </section>
+        <section id="post-match-panel" class="post-match-panel hidden" aria-label="Match results and player stats">
+          <div class="section-heading post-match-heading">
+            <div><p class="eyebrow">AFTER THE FINAL WHISTLE</p><h2>That's a wrap.</h2></div>
+            <span class="step-tag">GULLY RECORD</span>
+          </div>
+          <div class="post-match-grid">
+            <article class="panel stats-panel">
+              <p class="eyebrow">PLAYER CARD</p><h3>Runs, wickets & more</h3>
+              <p class="orange-cap" id="orange-cap"></p>
+              <div id="player-stat-table"></div>
+            </article>
+            <article class="panel voting-panel">
+              <p class="eyebrow">GULLY AWARDS</p><h3>MVP & mischief</h3>
+              <div class="mvp-form">
+                <label class="field-wrap"><span class="field-label">YOUR VOTE IS FROM</span><select id="mvp-voter" class="select-field"></select></label>
+                <label class="field-wrap"><span class="field-label">MVP PICK (NOT YOURSELF)</span><select id="mvp-candidate" class="select-field"></select></label>
+                <button type="button" class="small-button" id="cast-mvp-vote">CAST MVP VOTE</button>
+              </div>
+              <p class="upload-hint">Anonymous mode: one vote per device identity. Player names are self-selected, not verified.</p>
+              <p class="upload-hint" id="mvp-status" role="status"></p>
+              <div id="mvp-results" class="award-list"></div>
+              <div class="silly-awards">
+                <label class="field-wrap"><span class="field-label">BUTTERFINGERS</span><select id="award-butterfingers" class="select-field"></select></label>
+                <label class="field-wrap"><span class="field-label">HUMAN WALL</span><select id="award-human-wall" class="select-field"></select></label>
+                <label class="field-wrap"><span class="field-label">MOST ARGUMENTS STARTED</span><select id="award-arguments" class="select-field"></select></label>
+                <button type="button" class="small-button" id="save-awards">SAVE SILLY AWARDS</button>
+              </div>
+            </article>
+            <article class="panel rivalry-panel">
+              <div class="history-head"><div><p class="eyebrow">THE RIVALRY</p><h3>Monthly points table</h3></div><label class="month-picker"><span class="visually-hidden">Select month</span><select id="points-month" class="select-field"></select></label></div>
+              <div id="points-table" class="points-table"></div>
+              <p class="rivalry-tally" id="rivalry-tally"></p>
+            </article>
+            <article class="panel kitty-panel">
+              <p class="eyebrow">THE KITTY</p><h3>Split the tab</h3>
+              <div class="kitty-inputs">
+                <label class="field-wrap"><span class="field-label">GROUND ₹</span><input id="kitty-ground" class="text-field" type="number" min="0" step="1" value="0"></label>
+                <label class="field-wrap"><span class="field-label">BALL ₹</span><input id="kitty-ball" class="text-field" type="number" min="0" step="1" value="0"></label>
+                <label class="field-wrap"><span class="field-label">SNACKS ₹</span><input id="kitty-snacks" class="text-field" type="number" min="0" step="1" value="0"></label>
+                <button type="button" class="small-button" id="add-kitty-expenses">SPLIT COSTS</button>
+              </div>
+              <p id="kitty-status" class="kitty-status" role="status">No costs added yet.</p>
+              <div id="kitty-ledger" class="kitty-ledger"></div>
+            </article>
+            <article class="panel scorecard-panel">
+              <p class="eyebrow">TAKE IT WITH YOU</p><h3>Share the scorecard</h3>
+              <div class="scorecard-actions">
+                <button type="button" class="small-button" id="download-scorecard">⬇ SAVE SCORECARD IMAGE</button>
+                <button type="button" class="small-button" id="share-scorecard">↗ SHARE</button>
+              </div>
+              <p class="upload-hint" id="scorecard-status" role="status"></p>
+            </article>
+          </div>
+        </section>
+      </section>
+    </main>
+    <footer><span>BUILT FOR THE GULLY.</span><span>PLAY HARD. STAY FRIENDS. <b>✳</b></span></footer>
+  </div>
+</body>
+</html>
