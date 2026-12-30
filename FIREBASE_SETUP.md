@@ -9,9 +9,9 @@ The app stays local-first until a Firebase project is configured. The Firebase w
    Add your deployed HTTPS domain (and `127.0.0.1` if testing the local preview) to Authentication's authorized domains.
 3. Create a **Realtime Database** and a **Cloud Firestore** database.
 4. Enable **Cloud Storage**. Firebase currently requires the Blaze billing plan for new Storage buckets.
-5. Copy the Web app config into `env/firebase-config.js`, retaining these fields:
+5. Copy `env/firebase-config.example.js` to `env/firebase-config.js` and fill it with the Web app config, retaining these fields:
    `apiKey`, `authDomain`, `databaseURL`, `projectId`, `storageBucket`, and `appId`.
-   This is public browser configuration, not a secret `.env` file. Do not put service-account keys here. Restrict the Firebase API key to the APIs and websites you use.
+   This file is served to browsers and is public configuration, not a secret `.env` file. Do not put service-account keys here. Restrict the Firebase API key to the APIs and websites you use.
 6. Publish the rules from `database.rules.json`, `firestore.rules`, and `storage.rules`. The Storage rules use Firestore to verify that only the match owner can upload clips.
 7. In the Firebase CLI, select your project and deploy:
 

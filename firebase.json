@@ -15,7 +15,9 @@
       "database.rules.json",
       "firestore.rules",
       "storage.rules",
+      "README.md",
       "FIREBASE_SETUP.md",
+      "env/firebase-config.example.js",
       "gully-scorecard.png",
       "**/.*",
       "**/node_modules/**"

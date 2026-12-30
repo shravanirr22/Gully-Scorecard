@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gully-scoreboard-stage-4.2';
+const CACHE_NAME = 'gully-scoreboard-stage-4.3';
 const APP_FILES = ['./', './index.html', './styles.css', './app.js', './cloud.js', './env/firebase-config.js', './manifest.json', './FIREBASE_SETUP.md'];
 
 self.addEventListener('install', event => {

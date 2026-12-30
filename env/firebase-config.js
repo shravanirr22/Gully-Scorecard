@@ -6,5 +6,4 @@ window.GULLY_FIREBASE_CONFIG = {
   storageBucket: 'gully-scorecard.firebasestorage.app',
   messagingSenderId: '677090763719',
   appId: '1:677090763719:web:5627d35217625b565cefe2',
-  measurementId: 'G-F4VK0G2XTX'
 };
